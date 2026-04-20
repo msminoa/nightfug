@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minoa's Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--card:rgba(255,255,255,0.45);
+--border:rgba(190,185,180,0.3);
+--text:#3a3a3a;
+--text-light:#9a9a9a;
+--glow:rgba(210,205,200,0.2);
+}
+html,body{
+width:100%;min-height:100vh;overflow-x:hidden;
+font-family:'Cormorant Garamond',serif;
+color:var(--text);
+}
+
+/* ── animated gradient background ── */
+body{
+background:linear-gradient(135deg,#faf9f7,#f3f1ee,#faf8f5,#f5f3f0,#faf9f7);
+background-size:400% 400%;
+animation:bgShift 20s ease infinite;
+}
+@keyframes bgShift{
+0%{background-position:0% 50%}
+25%{background-position:100% 50%}
+50%{background-position:100% 0%}
+75%{background-position:0% 100%}
+100%{background-position:0% 50%}
+}
+
+/* ── vignette layers ── */
+body::before{
+content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+background:
+  radial-gradient(ellipse at center, transparent 30%, rgba(205,195,185,0.18) 60%, rgba(180,170,158,0.38) 85%, rgba(155,145,135,0.52) 100%);
+}
+body::after{
+content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+background:
+  radial-gradient(ellipse 120% 90% at 50% 0%, rgba(250,248,245,0.25) 0%, transparent 50%),
+  radial-gradient(ellipse 100% 80% at 50% 100%, rgba(195,185,175,0.22) 0%, transparent 45%),
+  radial-gradient(ellipse 80% 120% at 0% 50%, rgba(190,180,170,0.2) 0%, transparent 40%),
+  radial-gradient(ellipse 80% 120% at 100% 50%, rgba(190,180,170,0.2) 0%, transparent 40%);
+}
+
+/* ── extra soft inner glow vignette ── */
+.vignette-overlay{
+position:fixed;inset:0;z-index:0;pointer-events:none;
+background:radial-gradient(ellipse 70% 60% at 50% 50%, transparent 0%, rgba(235,228,220,0.12) 100%);
+animation:vignettePulse 8s ease-in-out infinite alternate;
+}
+@keyframes vignettePulse{
+0%{opacity:0.6}
+100%{opacity:1}
+}
+
+/* ── corner vignette accents ── */
+.vignette-corners{
+position:fixed;inset:0;z-index:0;pointer-events:none;
+background:
+  radial-gradient(ellipse at 0% 0%, rgba(175,165,155,0.18) 0%, transparent 35%),
+  radial-gradient(ellipse at 100% 0%, rgba(175,165,155,0.15) 0%, transparent 35%),
+  radial-gradient(ellipse at 0% 100%, rgba(175,165,155,0.18) 0%, transparent 35%),
+  radial-gradient(ellipse at 100% 100%, rgba(175,165,155,0.15) 0%, transparent 35%);
+}
+
+/* ── canvases ── */
+#bgCanvas{position:fixed;inset:0;z-index:1;pointer-events:none;}
+#floatingBgCanvas{position:fixed;inset:0;z-index:2;pointer-events:none;}
+#interactCanvas{position:fixed;inset:0;z-index:3;}
+#particleCanvas{position:fixed;inset:0;z-index:4;pointer-events:none;}
+
+/* ── main wrapper ── */
+.wrapper{
+position:relative;z-index:5;
+display:flex;flex-direction:column;align-items:center;
+padding:50px 20px 80px;min-height:100vh;
+}
+
+/* ── header ── */
+.header{text-align:center;margin-bottom:10px;position:relative;}
+.header h1{
+font-weight:300;font-size:clamp(28px,5vw,42px);
+letter-spacing:3px;color:var(--text);
+cursor:pointer;
+user-select:none;-webkit-user-select:none;
+display:inline-block;
+transition:transform .3s ease;
+}
+.header h1.shake{
+animation:softShake .6s ease;
+}
+
+.halo-deco{
+width:90px;height:40px;margin:10px auto 0;
+}
+.halo-deco svg{width:100%;height:100%;}
+
+/* ── kaomoji display ── */
+.kaomoji-wrap{
+margin:18px 0 30px;
+cursor:pointer;
+user-select:none;-webkit-user-select:none;
+text-align:center;
+}
+.kaomoji{
+font-size:clamp(36px,8vw,52px);
+color:#b0aaa4;
+display:inline-block;
+transition:transform .3s ease;
+letter-spacing:2px;
+}
+.kaomoji-wrap.shake .kaomoji{
+animation:softShake .6s ease;
+}
+
+@keyframes softShake{
+0%,100%{transform:rotate(0)}
+15%{transform:rotate(2.5deg)}
+30%{transform:rotate(-2deg)}
+45%{transform:rotate(1.5deg)}
+60%{transform:rotate(-1deg)}
+75%{transform:rotate(.5deg)}
+}
+
+/* ── buttons grid ── */
+.btn-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+width:100%;max-width:380px;
+margin-bottom:14px;
+}
+
+.btn{
+width:100%;padding:14px 10px;
+background:var(--card);
+border:1px solid var(--border);
+border-radius:16px;
+font-family:inherit;font-size:15px;font-weight:400;
+color:var(--text);cursor:pointer;
+backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+transition:all .35s ease;
+letter-spacing:.8px;
+position:relative;overflow:hidden;
+}
+.btn::after{
+content:'';position:absolute;inset:0;
+background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,0.45) 0%,transparent 70%);
+opacity:0;transition:opacity .35s;
+}
+.btn:hover{
+transform:scale(1.03);
+background:rgba(255,255,255,0.6);
+border-color:rgba(175,170,165,0.45);
+box-shadow:0 4px 20px rgba(0,0,0,0.03);
+}
+.btn:hover::after{opacity:1;}
+.btn:active{
+transform:scale(0.98);
+box-shadow:0 0 18px var(--glow);
+}
+
+/* ── big button ── */
+.btn-big-wrap{
+width:100%;max-width:380px;
+margin-top:2px;
+}
+.btn-big{
+width:100%;padding:18px 20px;
+font-size:17px;
+background:rgba(255,255,255,0.5);
+border:1px solid var(--border);
+border-radius:20px;
+font-family:inherit;font-weight:400;
+color:var(--text);cursor:pointer;
+backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+transition:all .35s ease;
+letter-spacing:1px;
+position:relative;overflow:hidden;
+}
+.btn-big::after{
+content:'';position:absolute;inset:0;
+background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,0.45) 0%,transparent 70%);
+opacity:0;transition:opacity .35s;
+}
+.btn-big:hover{
+transform:scale(1.03);
+background:rgba(255,255,255,0.65);
+border-color:rgba(175,170,165,0.45);
+box-shadow:0 4px 20px rgba(0,0,0,0.03);
+}
+.btn-big:hover::after{opacity:1;}
+.btn-big:active{
+transform:scale(0.98);
+box-shadow:0 0 18px var(--glow);
+}
+
+/* ── sub-menu ── */
+.btn-with-sub{position:relative;}
+.sub-menu{
+display:grid;grid-template-rows:0fr;
+transition:grid-template-rows .4s ease,opacity .4s ease;
+opacity:0;width:100%;
+position:absolute;top:100%;left:0;z-index:10;
+margin-top:6px;
+}
+.sub-menu.open{grid-template-rows:1fr;opacity:1;}
+.sub-menu-inner{
+overflow:hidden;display:flex;flex-direction:column;gap:8px;
+padding-top:0;transition:padding .3s;
+}
+.sub-menu.open .sub-menu-inner{padding-top:4px;}
+.sub-btn{
+width:100%;padding:11px 14px;
+background:rgba(255,255,255,0.55);
+border:1px solid rgba(195,190,185,0.3);
+border-radius:13px;
+font-family:inherit;font-size:13.5px;font-weight:400;
+color:var(--text);cursor:pointer;
+backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+transition:all .3s ease;letter-spacing:.5px;
+white-space:nowrap;
+}
+.sub-btn:hover{
+transform:scale(1.02);
+background:rgba(255,255,255,0.7);
+box-shadow:0 2px 14px rgba(0,0,0,0.025);
+}
+
+/* ── about card overlay ── */
+.overlay{
+position:fixed;inset:0;z-index:100;
+display:flex;align-items:center;justify-content:center;
+background:rgba(248,246,243,0.55);
+backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+opacity:0;pointer-events:none;
+transition:opacity .4s ease;
+}
+.overlay.show{opacity:1;pointer-events:auto;}
+.about-card{
+background:rgba(255,255,255,0.7);
+border:1px solid var(--border);
+border-radius:22px;
+padding:36px 32px;
+max-width:400px;width:90%;
+backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+box-shadow:0 8px 40px rgba(0,0,0,0.04);
+transform:translateY(20px) scale(0.97);
+transition:transform .4s ease;
+position:relative;
+}
+.overlay.show .about-card{transform:translateY(0) scale(1);}
+.about-card h2{
+font-weight:300;font-size:22px;
+margin-bottom:18px;letter-spacing:1px;
+text-align:center;
+}
+.about-card p{
+font-size:15px;line-height:1.75;
+color:#4a4a4a;font-weight:300;
+}
+.about-card .close-btn{
+position:absolute;top:14px;right:18px;
+background:none;border:none;font-size:22px;
+color:var(--text-light);cursor:pointer;
+font-family:inherit;transition:color .3s;
+}
+.about-card .close-btn:hover{color:var(--text);}
+
+/* ── wing decorations ── */
+.wing-left,.wing-right{
+position:fixed;top:50%;z-index:1;
+opacity:0.035;pointer-events:none;
+}
+.wing-left{left:8px;transform:translateY(-50%);}
+.wing-right{right:8px;transform:translateY(-50%) scaleX(-1);}
+
+/* ── scrollbar ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(190,185,180,0.25);border-radius:10px;}
+
+@media(max-width:420px){
+.wrapper{padding:35px 16px 60px;}
+.about-card{padding:28px 22px;}
+.btn-grid{max-width:100%;}
+.btn-big-wrap{max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- Vignette overlays -->
+<div class="vignette-overlay"></div>
+<div class="vignette-corners"></div>
+
+<canvas id="bgCanvas"></canvas>
+<canvas id="floatingBgCanvas"></canvas>
+<canvas id="interactCanvas"></canvas>
+<canvas id="particleCanvas"></canvas>
+
+<!-- Wing decorations -->
+<div class="wing-left">
+<svg width="100" height="360" viewBox="0 0 100 360" fill="none">
+<path d="M70 180 C55 125,12 90,5 35 C15 80,45 120,70 180Z" stroke="#b5b0ab" stroke-width="0.5" fill="none"/>
+<path d="M70 180 C50 135,18 115,4 60 C18 100,48 135,70 180Z" stroke="#c0bbb6" stroke-width="0.35" fill="none"/>
+<path d="M70 180 C58 145,25 135,10 90 C28 118,52 148,70 180Z" stroke="#c8c3be" stroke-width="0.3" fill="none"/>
+<path d="M70 180 C55 235,12 270,5 325 C15 280,45 240,70 180Z" stroke="#b5b0ab" stroke-width="0.5" fill="none"/>
+<path d="M70 180 C50 225,18 245,4 300 C18 260,48 225,70 180Z" stroke="#c0bbb6" stroke-width="0.35" fill="none"/>
+</svg>
+</div>
+<div class="wing-right">
+<svg width="100" height="360" viewBox="0 0 100 360" fill="none">
+<path d="M70 180 C55 125,12 90,5 35 C15 80,45 120,70 180Z" stroke="#b5b0ab" stroke-width="0.5" fill="none"/>
+<path d="M70 180 C50 135,18 115,4 60 C18 100,48 135,70 180Z" stroke="#c0bbb6" stroke-width="0.35" fill="none"/>
+<path d="M70 180 C58 145,25 135,10 90 C28 118,52 148,70 180Z" stroke="#c8c3be" stroke-width="0.3" fill="none"/>
+<path d="M70 180 C55 235,12 270,5 325 C15 280,45 240,70 180Z" stroke="#b5b0ab" stroke-width="0.5" fill="none"/>
+<path d="M70 180 C50 225,18 245,4 300 C18 260,48 225,70 180Z" stroke="#c0bbb6" stroke-width="0.35" fill="none"/>
+</svg>
+</div>
+
+<!-- Main Content -->
+<div class="wrapper">
+
+<div class="header">
+<h1 id="titleBtn">Minoa's page</h1>
+<div class="halo-deco">
+<svg viewBox="0 0 90 40" fill="none">
+<ellipse cx="45" cy="16" rx="26" ry="9" stroke="#c0bbb6" stroke-width="0.7" fill="none"/>
+<ellipse cx="45" cy="16" rx="26" ry="9" stroke="#d0cbc6" stroke-width="0.3" fill="none" transform="translate(0,1.8)"/>
+</svg>
+</div>
+</div>
+
+<!-- Kaomoji -->
+<div class="kaomoji-wrap" id="kaomojiWrap">
+<span class="kaomoji" id="kaomojiText">(˶ᵔ ᵕ ᵔ˶)</span>
+</div>
+
+<!-- 4 Buttons Grid -->
+<div class="btn-grid">
+
+<button class="btn" onclick="window.open('https://t.me/nightfug','_blank')">My Profile</button>
+
+<div class="btn-with-sub">
+<button class="btn" data-toggle="channels" style="width:100%">My Channels</button>
+<div class="sub-menu" id="channels">
+<div class="sub-menu-inner">
+<button class="sub-btn" onclick="window.open('https://t.me/minoas_shop','_blank')">My Shop</button>
+<button class="sub-btn" onclick="window.open('https://t.me/minoarew','_blank')">My Reviews</button>
+</div>
+</div>
+</div>
+
+<div class="btn-with-sub">
+<button class="btn" data-toggle="adapters" style="width:100%">My Adapters</button>
+<div class="sub-menu" id="adapters">
+<div class="sub-menu-inner">
+<button class="sub-btn" onclick="window.open('https://t.me/minoazbio','_blank')">Channel Adapter</button>
+<button class="sub-btn" onclick="window.open('https://t.me/minoamu','_blank')">Chat Adapter</button>
+</div>
+</div>
+</div>
+
+<div class="btn-with-sub">
+<button class="btn" data-toggle="chats" style="width:100%">My Chats</button>
+<div class="sub-menu" id="chats">
+<div class="sub-menu-inner">
+<button class="sub-btn" onclick="window.open('https://t.me/rbxtradingtime','_blank')">Trading Chat</button>
+<button class="sub-btn" onclick="window.open('https://t.me/+rezB6GYZQhViY2Uy','_blank')">Competition Chat</button>
+<button class="sub-btn" onclick="window.open('https://t.me/Minoas_chat','_blank')">Shop's Chat</button>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- Big Button -->
+<div class="btn-big-wrap">
+<button class="btn-big" id="aboutBtn">About me in short</button>
+</div>
+
+</div>
+
+<!-- About overlay -->
+<div class="overlay" id="aboutOverlay">
+<div class="about-card">
+<button class="close-btn" id="closeAbout">✕</button>
+<h2>About me</h2>
+<p>
+Я Миноа / Мина / Моа.<br><br>
+День рождения: 19.09<br><br>
+В сфере с февраля 2025 года<br>(или чуть раньше).<br><br>
+В основном продаю:<br>
+— баннеры<br>
+— аватары<br>
+— MM2<br>
+— адопты<br>
+— звёзды<br><br>
+Чаще всего продаю во время каникул или летом.<br><br>
+Я не отношусь к скамерам.<br>
+К конфликтам отношусь спокойно.<br><br>
+Если я не причастна к ситуации,<br>
+я не буду принимать в ней участие.
+</p>
+</div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   KAOMOJI VARIANTS
+   ═══════════════════════════════════════ */
+const kaomojis = [
+  '(˶ᵔ ᵕ ᵔ˶)',
+  '(˶˃ ᵕ ˂˶)',
+  '(˶>⩊<˶)',
+  '( ˶ˆᗜˆ˵ )',
+  '(˶˃⤙˂˶)',
+  '(˶ᵔᗜᵔ˶)',
+  '(˶ᵕ᷄ ᵕ᷅˶)',
+  '꒰˶• ༝ •˶꒱',
+];
+let kaoIdx = 0;
+const kaoWrap = document.getElementById('kaomojiWrap');
+const kaoText = document.getElementById('kaomojiText');
+
+kaoWrap.addEventListener('click', () => {
+  kaoIdx = (kaoIdx + 1) % kaomojis.length;
+  kaoText.textContent = kaomojis[kaoIdx];
+  kaoWrap.classList.remove('shake');
+  void kaoWrap.offsetWidth;
+  kaoWrap.classList.add('shake');
+  const rect = kaoWrap.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let k = 0; k < 7; k++) {
+    spawnClickParticle(cx + (Math.random() - 0.5) * 50, cy + (Math.random() - 0.5) * 30);
+  }
+});
+kaoWrap.addEventListener('animationend', () => kaoWrap.classList.remove('shake'));
+
+/* ═══════════════════════════════════════
+   TITLE CLICK
+   ═══════════════════════════════════════ */
+const titleBtn = document.getElementById('titleBtn');
+titleBtn.addEventListener('click', () => {
+  titleBtn.classList.remove('shake');
+  void titleBtn.offsetWidth;
+  titleBtn.classList.add('shake');
+  const rect = titleBtn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let k = 0; k < 6; k++) {
+    spawnClickParticle(cx + (Math.random() - 0.5) * 80, cy + (Math.random() - 0.5) * 20);
+  }
+});
+titleBtn.addEventListener('animationend', () => titleBtn.classList.remove('shake'));
+
+/* ═══════════════════════════════════════
+   TOGGLE SUB-MENUS
+   ═══════════════════════════════════════ */
+document.querySelectorAll('[data-toggle]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const id = btn.getAttribute('data-toggle');
+    const menu = document.getElementById(id);
+    document.querySelectorAll('.sub-menu.open').forEach(m => {
+      if (m.id !== id) m.classList.remove('open');
+    });
+    menu.classList.toggle('open');
+  });
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.btn-with-sub')) {
+    document.querySelectorAll('.sub-menu.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+/* ═══════════════════════════════════════
+   ABOUT OVERLAY
+   ═══════════════════════════════════════ */
+const aboutOverlay = document.getElementById('aboutOverlay');
+document.getElementById('aboutBtn').addEventListener('click', () => aboutOverlay.classList.add('show'));
+document.getElementById('closeAbout').addEventListener('click', () => aboutOverlay.classList.remove('show'));
+aboutOverlay.addEventListener('click', (e) => { if (e.target === aboutOverlay) aboutOverlay.classList.remove('show'); });
+
+/* ═══════════════════════════════════════
+   BUTTON GLOW FOLLOW
+   ═══════════════════════════════════════ */
+document.querySelectorAll('.btn, .btn-big, .sub-btn').forEach(b => {
+  b.addEventListener('mousemove', e => {
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    b.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
+});
+
+/* ═══════════════════════════════════════
+   CANVAS SETUP
+   ═══════════════════════════════════════ */
+const bgC = document.getElementById('bgCanvas');
+const bgCtx = bgC.getContext('2d');
+const floatBgC = document.getElementById('floatingBgCanvas');
+const floatBgCtx = floatBgC.getContext('2d');
+const intC = document.getElementById('interactCanvas');
+const partC = document.getElementById('particleCanvas');
+const partCtx = partC.getContext('2d');
+
+function resize() {
+  [bgC, floatBgC, intC, partC].forEach(c => {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+  });
+}
+resize();
+window.addEventListener('resize', resize);
+
+/* ═══════════════════════════════════════
+   FLOATING OBJECTS (original)
+   ═══════════════════════════════════════ */
+class FloatingObj {
+  constructor() {
+    this.reset(true);
+    this.type = Math.random();
+  }
+  reset(init) {
+    this.x = Math.random() * bgC.width;
+    this.y = init ? Math.random() * bgC.height : -20;
+    this.size = 3 + Math.random() * 7;
+    this.alpha = 0.04 + Math.random() * 0.06;
+    this.vx = (Math.random() - 0.5) * 0.1;
+    this.vy = 0.06 + Math.random() * 0.12;
+    this.rot = Math.random() * Math.PI * 2;
+    this.vr = (Math.random() - 0.5) * 0.002;
+    this.pushVx = 0;
+    this.pushVy = 0;
+  }
+  update() {
+    this.x += this.vx + this.pushVx;
+    this.y += this.vy + this.pushVy;
+    this.rot += this.vr;
+    this.pushVx *= 0.96;
+    this.pushVy *= 0.96;
+    if (this.y > bgC.height + 30 || this.x < -30 || this.x > bgC.width + 30) this.reset(false);
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    ctx.globalAlpha = this.alpha;
+    ctx.strokeStyle = '#ccc8c3';
+    ctx.fillStyle = '#d5d0cb';
+    ctx.lineWidth = 0.4;
+    const s = this.size;
+    if (this.type < 0.3) {
+      ctx.beginPath();
+      ctx.moveTo(0, -s);
+      ctx.bezierCurveTo(-s * 0.35, -s * 0.25, -s * 0.25, s * 0.45, 0, s);
+      ctx.bezierCurveTo(s * 0.25, s * 0.45, s * 0.35, -s * 0.25, 0, -s);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(0, s); ctx.stroke();
+    } else if (this.type < 0.5) {
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = (Math.PI / 2) * i;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * s * 0.5, Math.sin(a) * s * 0.5);
+      }
+      ctx.stroke();
+    } else if (this.type < 0.7) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.6, s * 0.3, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+const floaters = [];
+for (let i = 0; i < 25; i++) floaters.push(new FloatingObj());
+
+/* ═══════════════════════════════════════
+   FLOATING BACKGROUND PARTICLES (NEW)
+   — gentle, soft, behind content
+   ═══════════════════════════════════════ */
+class BgParticle {
+  constructor() {
+    this.reset(true);
+  }
+  reset(init) {
+    this.x = Math.random() * floatBgC.width;
+    this.y = init ? Math.random() * floatBgC.height : floatBgC.height + 10;
+    this.size = 1 + Math.random() * 3;
+    this.baseAlpha = 0.03 + Math.random() * 0.06;
+    this.alpha = this.baseAlpha;
+    this.vx = (Math.random() - 0.5) * 0.15;
+    this.vy = -(0.08 + Math.random() * 0.18);
+    this.phase = Math.random() * Math.PI * 2;
+    this.phaseSpeed = 0.003 + Math.random() * 0.008;
+    this.wobbleAmp = 0.2 + Math.random() * 0.5;
+    // shape: 0=circle, 1=soft diamond, 2=tiny ring
+    this.shape = Math.floor(Math.random() * 3);
+    // color warmth variation
+    const warm = Math.floor(Math.random() * 20);
+    this.color = `rgba(${200 + warm}, ${192 + warm}, ${182 + warm}, 1)`;
+  }
+  update(time) {
+    this.phase += this.phaseSpeed;
+    this.x += this.vx + Math.sin(this.phase) * this.wobbleAmp * 0.1;
+    this.y += this.vy;
+    // gentle pulsing alpha
+    this.alpha = this.baseAlpha * (0.6 + 0.4 * Math.sin(this.phase * 1.5));
+    if (this.y < -20 || this.x < -20 || this.x > floatBgC.width + 20) {
+      this.reset(false);
+    }
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.color;
+    ctx.strokeStyle = this.color;
+    ctx.lineWidth = 0.3;
+    const s = this.size;
+    if (this.shape === 0) {
+      // soft glowing circle
+      const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, s * 2);
+      grad.addColorStop(0, this.color);
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, s * 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (this.shape === 1) {
+      // soft diamond
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y - s);
+      ctx.lineTo(this.x + s * 0.5, this.y);
+      ctx.lineTo(this.x, this.y + s);
+      ctx.lineTo(this.x - s * 0.5, this.y);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // tiny ring
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, s * 0.7, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+const bgParticles = [];
+const bgParticleCount = 45;
+for (let i = 0; i < bgParticleCount; i++) bgParticles.push(new BgParticle());
+
+/* ═══════════════════════════════════════
+   CLICK PARTICLES
+   ═══════════════════════════════════════ */
+const clickParticles = [];
+function spawnClickParticle(x, y) {
+  clickParticles.push({
+    x, y,
+    vx: (Math.random() - 0.5) * 1,
+    vy: (Math.random() - 0.5) * 1,
+    life: 1,
+    size: 1 + Math.random() * 2
+  });
+}
+
+/* ═══════════════════════════════════════
+   INTERACT CANVAS — click on floaters
+   ═══════════════════════════════════════ */
+intC.addEventListener('click', (e) => {
+  const mx = e.clientX, my = e.clientY;
+  floaters.forEach(f => {
+    const dx = f.x - mx, dy = f.y - my;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 55) {
+      const angle = Math.atan2(dy, dx);
+      const force = (55 - dist) / 55 * 1.5;
+      f.pushVx = Math.cos(angle) * force;
+      f.pushVy = Math.sin(angle) * force;
+      f.vr += (Math.random() - 0.5) * 0.03;
+      for (let k = 0; k < 3; k++) {
+        spawnClickParticle(f.x + (Math.random() - 0.5) * 8, f.y + (Math.random() - 0.5) * 8);
+      }
+    }
+  });
+});
+
+/* ═══════════════════════════════════════
+   ANIMATION LOOP
+   ═══════════════════════════════════════ */
+let time = 0;
+function animate() {
+  time++;
+  bgCtx.clearRect(0, 0, bgC.width, bgC.height);
+  floatBgCtx.clearRect(0, 0, floatBgC.width, floatBgC.height);
+  partCtx.clearRect(0, 0, partC.width, partC.height);
+
+  // Original floating objects
+  floaters.forEach(f => { f.update(); f.draw(bgCtx); });
+
+  // Background floating particles
+  bgParticles.forEach(p => { p.update(time); p.draw(floatBgCtx); });
+
+  // Click particles
+  for (let i = clickParticles.length - 1; i >= 0; i--) {
+    const p = clickParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= 0.012;
+    if (p.life <= 0) { clickParticles.splice(i, 1); continue; }
+    partCtx.save();
+    partCtx.globalAlpha = p.life * 0.25;
+    partCtx.fillStyle = '#d5d0cb';
+    partCtx.beginPath();
+    partCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+    partCtx.fill();
+    partCtx.restore();
+  }
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ═══════════════════════════════════════
+   BUTTON CLICK PARTICLES
+   ═══════════════════════════════════════ */
+document.querySelectorAll('.btn, .btn-big, .sub-btn').forEach(b => {
+  b.addEventListener('click', (e) => {
+    for (let k = 0; k < 4; k++) {
+      spawnClickParticle(
+        e.clientX + (Math.random() - 0.5) * 30,
+        e.clientY + (Math.random() - 0.5) * 30
+      );
+    }
+  });
+});
+</script>
+</body>
+</html>
